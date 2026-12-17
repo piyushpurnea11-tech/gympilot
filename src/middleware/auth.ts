@@ -38,7 +38,7 @@ export const SESSION_COOKIE_NAME = 'pr_creations_session';
 
 export function setSessionCookie(req: Request, res: Response, token: string): void {
   const isHttps =
-    req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env['NODE_ENV'] === 'production';
+    req.secure || req.headers['x-forwarded-proto'] === 'https';
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isHttps,
@@ -51,7 +51,7 @@ export function setSessionCookie(req: Request, res: Response, token: string): vo
 
 export function clearSessionCookie(req: Request, res: Response): void {
   const isHttps =
-    req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env['NODE_ENV'] === 'production';
+    req.secure || req.headers['x-forwarded-proto'] === 'https';
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
     secure: isHttps,
@@ -150,7 +150,9 @@ async function resolveAuthenticatedUser(req: AuthRequest): Promise<{
             .from(users)
             .where(eq(users.role, 'SUPER_ADMIN'))
             .limit(1);
-          if (superAdmins.length === 0 || email === 'piyushpurnea15@gmail.com') {
+          const isDesignatedSuperAdminEmail =
+            email === 'piyushpurnea15@gmail.com' || email === 'piyushpurnea11@gmail.com';
+          if (superAdmins.length === 0 || isDesignatedSuperAdminEmail) {
             const inserted = await db
               .insert(users)
               .values({

@@ -1,7 +1,6 @@
 import express from 'express';
 import path from 'node:path';
 import { eq } from 'drizzle-orm';
-import { createServer as createViteServer } from 'vite';
 import { db } from './src/db/index.ts';
 import { memberPhotos } from './src/db/schema.ts';
 import { requireAuth, type AuthRequest } from './src/middleware/auth.ts';
@@ -63,8 +62,13 @@ async function startServer() {
     }
   });
 
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
   const isProd = process.env['NODE_ENV'] === 'production';
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

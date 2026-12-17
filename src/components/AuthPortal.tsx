@@ -61,7 +61,18 @@ export function AuthPortal({ onAuthenticated, onNavigateHome }: AuthPortalProps)
       const res = await apiFetch<{ user: AuthUser }>('/api/auth/firebase', { method: 'POST' });
       onAuthenticated(res.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
+      if (msg.includes('auth/unauthorized-domain')) {
+        setError(
+          'This deployed domain is not yet added to Firebase Authorized Domains. Please sign in with your Email & Password above.',
+        );
+      } else if (msg.includes('auth/popup-blocked') || msg.includes('auth/popup-closed-by-user')) {
+        setError(
+          'Google sign-in popup was blocked or closed. Allow popups or sign in directly with Email & Password above.',
+        );
+      } else {
+        setError(msg);
+      }
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,27 @@
 import crypto from 'node:crypto';
 
-const SESSION_SECRET =
-  process.env['SESSION_SECRET'] || crypto.randomBytes(32).toString('hex');
+function resolveSessionSecret(): string {
+  const explicit = process.env['SESSION_SECRET']?.trim();
+  if (explicit) return explicit;
+  const seedMaterial = [
+    process.env['SQL_PASSWORD'],
+    process.env['SQL_DB_NAME'],
+    process.env['SQL_USER'],
+    process.env['SQL_HOST'],
+    process.env['GEMINI_API_KEY'],
+  ]
+    .filter(Boolean)
+    .join('|');
+  if (seedMaterial) {
+    return crypto
+      .createHmac('sha256', seedMaterial)
+      .update('pr-creations-session-key-v1')
+      .digest('hex');
+  }
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');

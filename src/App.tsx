@@ -11,12 +11,21 @@ import { TrainerPanel } from './components/TrainerPanel.tsx';
 import type { AuthUser } from './types/platform.ts';
 
 function parseRoute(pathname: string): { view: 'home' | 'login' | 'dashboard' | 'gym'; slug?: string } {
-  if (pathname.startsWith('/gym/')) {
-    const slug = pathname.slice('/gym/'.length).split('/')[0];
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (normalized.startsWith('/gym/')) {
+    const slug = normalized.slice('/gym/'.length).split('/')[0];
     if (slug) return { view: 'gym', slug };
   }
-  if (pathname === '/login') return { view: 'login' };
-  if (pathname === '/dashboard') return { view: 'dashboard' };
+  if (normalized === '/login') return { view: 'login' };
+  if (
+    normalized === '/dashboard' ||
+    normalized === '/admin' ||
+    normalized === '/agency' ||
+    normalized === '/owner' ||
+    normalized === '/trainer'
+  ) {
+    return { view: 'dashboard' };
+  }
   return { view: 'home' };
 }
 

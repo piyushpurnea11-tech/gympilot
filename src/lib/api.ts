@@ -1,14 +1,42 @@
 import { jsPDF } from 'jspdf';
 import { auth } from './firebase.ts';
 
+const SESSION_TOKEN_KEY = 'pr_creations_bearer_token';
 let inMemoryToken: string | null = null;
+
+function readStoredToken(): string | null {
+  if (inMemoryToken) return inMemoryToken;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      const saved = window.sessionStorage.getItem(SESSION_TOKEN_KEY);
+      if (saved) {
+        inMemoryToken = saved;
+        return saved;
+      }
+    }
+  } catch {
+    // Ignore storage access errors in restricted frames
+  }
+  return null;
+}
 
 export function setInMemoryToken(token: string | null) {
   inMemoryToken = token;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      if (token) {
+        window.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+      } else {
+        window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 export function getInMemoryToken(): string | null {
-  return inMemoryToken;
+  return readStoredToken();
 }
 
 export async function apiFetch<T = unknown>(
@@ -22,8 +50,9 @@ export async function apiFetch<T = unknown>(
     headers.set('Content-Type', 'application/json');
   }
 
-  if (inMemoryToken) {
-    headers.set('Authorization', `Bearer ${inMemoryToken}`);
+  const activeToken = readStoredToken();
+  if (activeToken) {
+    headers.set('Authorization', `Bearer ${activeToken}`);
   } else {
     try {
       await auth.authStateReady();
@@ -46,6 +75,9 @@ export async function apiFetch<T = unknown>(
   const data = contentType.includes('application/json') ? await res.json() : null;
 
   if (!res.ok) {
+    if (res.status === 401 && url !== '/api/auth/login' && url !== '/api/auth/bootstrap') {
+      setInMemoryToken(null);
+    }
     const message =
       (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
         ? data.error
