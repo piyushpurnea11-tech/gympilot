@@ -1,0 +1,6 @@
+{
+  "name": "PR CREATIONS Gym Platform",
+  "description": "Multi-tenant Gym Management, Lead Growth, Financial Tracking, and Public Website Platform by PR CREATIONS.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
