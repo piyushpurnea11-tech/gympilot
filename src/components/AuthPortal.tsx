@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 import { apiFetch, setInMemoryToken } from '../lib/api.ts';
-import { signInWithGoogle } from '../lib/firebase.ts';
 import type { AuthUser } from '../types/platform.ts';
 
 interface AuthPortalProps {
@@ -47,32 +46,6 @@ export function AuthPortal({ onAuthenticated, onNavigateHome }: AuthPortalProps)
       onAuthenticated(res.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      await signInWithGoogle();
-      setInMemoryToken(null);
-      const res = await apiFetch<{ user: AuthUser }>('/api/auth/firebase', { method: 'POST' });
-      onAuthenticated(res.user);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
-      if (msg.includes('auth/unauthorized-domain')) {
-        setError(
-          'This deployed domain is not yet added to Firebase Authorized Domains. Please sign in with your Email & Password above.',
-        );
-      } else if (msg.includes('auth/popup-blocked') || msg.includes('auth/popup-closed-by-user')) {
-        setError(
-          'Google sign-in popup was blocked or closed. Allow popups or sign in directly with Email & Password above.',
-        );
-      } else {
-        setError(msg);
-      }
     } finally {
       setLoading(false);
     }
@@ -165,7 +138,7 @@ export function AuthPortal({ onAuthenticated, onNavigateHome }: AuthPortalProps)
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@prcreations.in"
+                placeholder="piyushpurnea15@gmail.com"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0F] border border-white/10 text-sm text-white focus:outline-none focus:border-[#B7FF3C]"
               />
             </div>
@@ -199,24 +172,6 @@ export function AuthPortal({ onAuthenticated, onNavigateHome }: AuthPortalProps)
                   : 'Sign In to Dashboard'}
             </button>
           </form>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/10" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="px-2 bg-[#15151C] text-[#A1A1AA]">or</span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleGoogleLogin}
-            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#1C1C25] border border-white/10 hover:border-white/25 text-white text-sm font-medium transition-colors"
-          >
-            Continue with Google
-          </button>
         </div>
       </div>
 
